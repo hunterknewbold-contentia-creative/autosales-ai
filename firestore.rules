@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: listings
+    // Document ID: auto-generated
+    // Fields:
+    //   - userId: string (required) - ID of the user who created the listing
+    //   - vehicleData: map (required) - Make, model, year, etc.
+    //   - listing: map (required) - Title, hook, description, etc.
+    //   - seo: map (required) - Search tags, meta description
+    //   - photoGuidance: string (optional)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function uidUnchanged() {
+      return !('userId' in request.resource.data) ||
+        request.resource.data.userId == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('userId' in request.resource.data) ||
+        request.resource.data.userId == resource.data.userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidListing(data) {
+      return hasOnlyAllowedFields(['userId', 'vehicleData', 'listing', 'seo', 'photoGuidance', 'createdAt']) &&
+             data.userId is string && data.userId.size() > 0 && data.userId.size() < 100 &&
+             data.vehicleData is map &&
+             data.listing is map &&
+             data.seo is map &&
+             ( !('photoGuidance' in data) || (data.photoGuidance is string && data.photoGuidance.size() < 5000) ) &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    match /listings/{listingId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && 
+                    isValidListing(request.resource.data) && 
+                    uidUnchanged() &&
+                    request.resource.data.userId == request.auth.uid;
+      allow update: if isDocOwner() && 
+                    isValidListing(request.resource.data) && 
+                    uidNotModified() &&
+                    areImmutableFieldsUnchanged(['userId', 'createdAt']);
+      allow delete: if isDocOwner();
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "AutoSales AI",
+  "description": "An AI-powered automotive sales assistant that generates SEO-optimized vehicle listings from images, video, and voice notes.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

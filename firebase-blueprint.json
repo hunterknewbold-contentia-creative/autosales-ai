@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Listing": {
+      "title": "Vehicle Listing",
+      "description": "A generated vehicle listing with SEO optimization.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who created the listing."
+        },
+        "vehicleData": {
+          "type": "object",
+          "properties": {
+            "year": { "type": "string" },
+            "make": { "type": "string" },
+            "model": { "type": "string" },
+            "trim": { "type": "string" },
+            "mileage": { "type": "number" },
+            "condition": { "type": "string" }
+          },
+          "required": ["year", "make", "model", "mileage", "condition"]
+        },
+        "listing": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "hook": { "type": "string" },
+            "description_body": { "type": "string" },
+            "top_features": { "type": "array", "items": { "type": "string" } },
+            "condition_disclosure": { "type": "string" }
+          },
+          "required": ["title", "hook", "description_body", "top_features", "condition_disclosure"]
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "search_tags": { "type": "array", "items": { "type": "string" } },
+            "meta_description": { "type": "string" }
+          },
+          "required": ["search_tags", "meta_description"]
+        },
+        "photoGuidance": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "timestamp"
+        }
+      },
+      "required": ["userId", "vehicleData", "listing", "seo", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/Listing" },
+      "description": "Stores generated vehicle listings."
+    }
+  }
+}
